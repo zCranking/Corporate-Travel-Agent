@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/out/
+backend/data/fx_cache.json
+backend/scripts/scrape_visa_advisory/fixtures/
+.env

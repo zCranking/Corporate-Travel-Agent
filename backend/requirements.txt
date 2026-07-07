@@ -1,0 +1,8 @@
+anthropic>=0.58
+pydantic>=2.5
+fastapi>=0.110
+uvicorn>=0.29
+requests>=2.31
+beautifulsoup4>=4.12
+pycountry>=24.0
+pytest>=8.0

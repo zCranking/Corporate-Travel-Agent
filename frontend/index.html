@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate Travel Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:#F6F1DF; --card:#FFFCF0; --ink:#0A2342; --muted:#475970; --faint:#87929F;
+    --line:#E4DBBF; --link:#895737; --steel:#4F76A0; --cta:#F7B538; --cta-text:#0A2342;
+    --good:#4A6B45; --goodbg:#E7ECD9; --bad:#96502C; --badbg:#F3E2D2;
+    --warn:#96660A; --warnbg:#FAECC4; --monobg:#F0EAD2; --chipbg:#EAE2C6;
+    --serif:'Newsreader',Georgia,serif; --mono:'IBM Plex Mono',Consolas,monospace;
+    --sans:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  }
+  [data-theme="dark"] {
+    --paper:#0B1D33; --card:#12294A; --ink:#EAF0F8; --muted:#9FB2C8; --faint:#6E86A3;
+    --line:#23405F; --link:#D9A176; --steel:#80A1C1;
+    --good:#A8C795; --goodbg:#22331F; --bad:#E39A6E; --badbg:#3D2A1C;
+    --warn:#F7B538; --warnbg:#3A2F12; --monobg:#081627; --chipbg:#1D3A5E;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.55 var(--sans); }
+  a { color:var(--link); }
+
+  /* ---------- header ---------- */
+  .topbar { display:flex; align-items:center; gap:14px; padding:16px 30px; background:#0A2342; color:#EEE3AB; flex-wrap:wrap; }
+  .monogram { width:28px; height:28px; border-radius:7px; background:#F7B538; color:#0A2342; display:grid; place-items:center; font:700 16px var(--serif); }
+  .wordmark { font:600 19px var(--serif); color:#FFFDF4; }
+  .mode { font:500 10px var(--mono); letter-spacing:.08em; padding:4px 10px; border:1px solid rgba(238,227,171,.35); border-radius:999px; color:#EEE3AB; white-space:nowrap; }
+  .tagline { margin-left:auto; font-size:12px; color:#80A1C1; }
+  .themebtn { font:500 12px var(--mono); padding:5px 11px; border:1px solid rgba(238,227,171,.35); border-radius:999px; background:transparent; color:#EEE3AB; cursor:pointer; }
+
+  /* ---------- request bar ---------- */
+  .reqbar { padding:20px 30px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:10px; }
+  .reqrow { display:flex; align-items:stretch; gap:12px; flex-wrap:wrap; }
+  .promptbox { flex:1 1 340px; display:flex; align-items:center; gap:12px; padding:4px 18px; border:1px solid var(--line); border-radius:9px; background:var(--card); }
+  .promptbox .caret { color:var(--faint); font-size:15px; }
+  #message { flex:1; border:none; background:transparent; font:italic 17px var(--serif); color:var(--ink); padding:11px 0; min-width:0; }
+  #message:focus { outline:none; }
+  .promptbox:focus-within { outline:2px solid var(--cta); outline-offset:-1px; }
+  .fields { display:flex; gap:10px; }
+  .fields label { display:flex; flex-direction:column; gap:4px; font:500 9.5px var(--mono); letter-spacing:.1em; color:var(--faint); }
+  .fields input, .fields select { width:110px; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:9px 10px; font:13px var(--sans); }
+  .fields input:focus, .fields select:focus { outline:2px solid var(--cta); outline-offset:-1px; }
+  #go { font:600 14px var(--sans); padding:0 26px; border:none; border-radius:9px; background:var(--cta); color:var(--cta-text); cursor:pointer; box-shadow:0 2px 6px rgba(10,35,66,.18); }
+  #go:disabled { opacity:.55; cursor:wait; }
+  #status { align-self:center; font:12px var(--mono); color:var(--steel); }
+  .err { color:var(--bad); }
+  .examples { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .examples .try { font:500 10px var(--mono); letter-spacing:.1em; color:var(--faint); }
+  .examples a { font:500 12px var(--sans); padding:6px 13px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink); cursor:pointer; text-decoration:none; }
+  .examples a:hover { border-color:var(--link); }
+  .examples .hint { font-size:11.5px; color:var(--faint); }
+
+  /* ---------- layout ---------- */
+  .cols { display:grid; grid-template-columns:480px 1fr; min-height:0; }
+  .left { border-right:1px solid var(--line); padding:24px 28px; display:flex; flex-direction:column; gap:16px; }
+  .right { padding:24px 28px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+  @media (max-width: 1020px) { .cols { grid-template-columns:1fr; } .left { border-right:none; border-bottom:1px solid var(--line); } }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .rise { animation:rise .35s ease both; }
+  @keyframes rise { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  @keyframes blink { 0%,49% { opacity:1; } 50%,100% { opacity:0; } }
+  .cursor { font:12px var(--mono); color:var(--steel); animation:blink 1s steps(1) infinite; }
+
+  /* ---------- idle / intro ---------- */
+  .intro { border:1px dashed var(--line); border-radius:12px; padding:28px 26px; background:var(--card); }
+  .intro h2 { font:600 22px/1.3 var(--serif); margin:0 0 12px; text-transform:none; letter-spacing:0; color:var(--ink); }
+  .intro p { font-size:13.5px; line-height:1.65; color:var(--muted); margin:0; }
+  .intro .loop { margin-top:18px; font:12px/1.8 var(--mono); color:var(--steel); }
+  .datanote { font-size:11.5px; line-height:1.6; color:var(--faint); }
+
+  /* ---------- verdict + itinerary ---------- */
+  .badge { display:inline-block; font:600 12px var(--mono); letter-spacing:.06em; padding:9px 15px; border-radius:7px; white-space:nowrap; }
+  .badge.APPROVED { background:var(--goodbg); color:var(--good); border:1px solid var(--good); }
+  .badge.NEEDS_HUMAN_REVIEW { background:var(--warnbg); color:var(--warn); border:1px solid var(--warn); }
+  .verdict-meta { font-size:12.5px; color:var(--muted); line-height:1.55; margin-top:10px; }
+  .ledger { overflow:hidden; }
+  .ledger .row { display:flex; align-items:baseline; gap:10px; padding:12px 18px; border-bottom:1px solid var(--line); }
+  .ledger .row:last-of-type { border-bottom:none; }
+  .ledger .k { flex:none; width:74px; font:500 9.5px var(--mono); letter-spacing:.1em; color:var(--faint); }
+  .ledger .v { font-size:13px; line-height:1.45; }
+  .ledger .amt { margin-left:auto; font:600 15px var(--serif); white-space:nowrap; }
+  .ledger .total { display:flex; align-items:baseline; gap:10px; padding:14px 18px; background:var(--monobg); }
+  .ledger .total .sum { font:700 21px var(--serif); }
+  .ledger .total .fx { font-size:11.5px; color:var(--muted); }
+  .minis { display:flex; gap:10px; }
+  .mini { flex:1; border:1px solid var(--line); border-radius:9px; padding:12px 14px; background:var(--card); }
+  .mini .k { font:500 9.5px var(--mono); letter-spacing:.1em; color:var(--faint); margin-bottom:5px; }
+  .mini .v { font-size:12.5px; line-height:1.4; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pills .lbl { font:500 9.5px var(--mono); letter-spacing:.1em; color:var(--faint); }
+  .pill { font:500 10.5px var(--mono); padding:4px 10px; border-radius:5px; }
+  .pill.approval { background:var(--warnbg); color:var(--warn); }
+  .pill.advisory { background:var(--chipbg); color:var(--steel); }
+
+  /* ---------- docs (memo / brief) ---------- */
+  .doccard { padding:18px 20px; }
+  .doccard .dochead { display:flex; align-items:baseline; gap:10px; margin-bottom:10px; }
+  .doccard .dochead .t { font:600 17px var(--serif); }
+  .doccard .dochead .s { font-size:11px; color:var(--muted); }
+  .doc { font:14px/1.6 var(--serif); max-height:420px; overflow-y:auto; }
+  .doc h3 { font:600 15px var(--serif); margin:14px 0 6px; padding-bottom:4px; border-bottom:1px solid var(--line); }
+  .doc h3:first-child { margin-top:0; }
+  .doc h4 { font:600 17px var(--serif); margin:0 0 8px; }
+  .doc p { margin:5px 0; }
+  .doc .li { padding:3px 0 3px 16px; position:relative; }
+  .doc .li::before { content:"–"; position:absolute; left:2px; color:var(--faint); }
+  .doc hr { border:none; border-top:1px dotted var(--line); margin:12px 0; }
+  .doc em { color:var(--muted); }
+  .doc .clause { font:600 11px var(--mono); color:var(--link); }
+  .doc .summary { border-left:3px solid var(--cta); padding:6px 12px; margin:0 0 10px; background:var(--monobg); border-radius:0 6px 6px 0; color:var(--muted); }
+
+  /* ---------- trace ---------- */
+  .tracehead { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .tracehead .t { font:600 18px var(--serif); }
+  .tracehead .s { font-size:12px; color:var(--muted); }
+  .tracehead .st { margin-left:auto; font:500 10px var(--mono); color:var(--steel); }
+  .tracehint { border:1px dashed var(--line); border-radius:12px; padding:34px; display:grid; place-items:center; color:var(--faint); font-size:13px; }
+  details.iter { border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden; }
+  details.iter summary { cursor:pointer; display:flex; align-items:center; gap:12px; padding:14px 18px; list-style:none; }
+  details.iter summary::-webkit-details-marker { display:none; }
+  details.iter .chev { font-size:11px; color:var(--faint); transition:transform .15s; }
+  details.iter[open] .chev { transform:rotate(90deg); }
+  details.iter .in { font:600 12px var(--mono); }
+  details.iter .ibadge { margin-left:auto; font:500 10px var(--mono); padding:3px 9px; border-radius:999px; }
+  .ibadge.bad { background:var(--badbg); color:var(--bad); }
+  .ibadge.good { background:var(--goodbg); color:var(--good); }
+  details.iter .steps { border-top:1px solid var(--line); padding:8px 18px 14px; }
+  .step { display:flex; align-items:baseline; gap:10px; padding:4.5px 0; font:12px var(--mono); border-bottom:1px dotted var(--line); }
+  .step:last-child { border-bottom:none; }
+  .step .tag { flex:none; width:104px; text-align:right; font-weight:600; font-size:10.5px; padding:2px 7px; border-radius:4px; }
+  .tag.tool_call { background:var(--chipbg); color:var(--ink); }
+  .tag.retrieve { background:transparent; color:var(--steel); }
+  .tag.state { background:transparent; color:var(--faint); }
+  .tag.conflict { background:var(--badbg); color:var(--bad); }
+  .tag.replan { background:var(--warnbg); color:var(--warn); }
+  .tag.llm { background:var(--chipbg); color:var(--link); }
+  .step .n { font-weight:600; color:var(--ink); }
+  .step .d { color:var(--muted); overflow-wrap:anywhere; }
+  .enginenote { margin-top:auto; padding-top:10px; font-size:11px; line-height:1.6; color:var(--faint); }
+
+  footer { padding:18px 30px 30px; color:var(--faint); font-size:11.5px; line-height:1.7; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="monogram">T</span>
+  <span class="wordmark">Corporate Travel Agent</span>
+  <span class="mode" id="mode">…</span>
+  <span class="tagline">plan → retrieve → check → replan, until compliant</span>
+  <button class="themebtn" id="themebtn" title="Toggle theme">☾</button>
+</div>
+
+<form class="reqbar" id="f">
+  <div class="reqrow">
+    <div class="promptbox">
+      <span class="caret">›</span>
+      <input id="message" value="I need to be in São Paulo for the client QBR, Mar 3-5." spellcheck="false" aria-label="Trip request">
+    </div>
+    <div class="fields">
+      <label>TRAVELER<input id="traveler" value="Alex Rivera"></label>
+      <label>NATIONALITY<select id="nationality">
+        <option value="US" selected>US</option><option value="GB">GB</option><option value="IN">IN</option>
+      </select></label>
+      <label>ORIGIN<input id="origin" value="LAX" style="width:80px"></label>
+    </div>
+    <button type="submit" id="go">Plan trip</button>
+    <span id="status"></span>
+  </div>
+  <div class="examples">
+    <span class="try">TRY</span>
+    <a data-msg="I need to be in São Paulo for the client QBR, Mar 3-5.">São Paulo QBR</a>
+    <a data-msg="Vendor audit in Tokyo, Nov 10-14">Tokyo audit</a>
+    <a data-msg="Client workshop in London, Sep 2-4">London workshop</a>
+    <a data-msg="Due diligence in Singapore, Oct 12 to 16">Singapore DD</a>
+    <a data-msg="Urgent client escalation in Mexico City next week, Jul 13-15">Short-notice Mexico City</a>
+    <span class="hint">— any city with a scheduled-service airport works</span>
+  </div>
+</form>
+
+<div class="cols">
+  <div class="left">
+    <div id="idle">
+      <div class="intro">
+        <h2>State a trip in plain language.</h2>
+        <p>The agent plans an itinerary, retrieves the T&amp;E policy clauses, negotiated contracts,
+        visa rules and travel advisories that bear on it, checks for conflicts, and
+        <strong style="color:var(--ink)">re-plans — re-retrieving as it goes — until the itinerary is
+        compliant</strong>. It then writes a clause-cited approval memo and a duty-of-care brief.</p>
+        <div class="loop">PLAN → RETRIEVE → CHECK ──┐<br>&nbsp;&nbsp;▲&nbsp;&nbsp;conflicts? REPLAN ◀──┘&nbsp;&nbsp;else ✓ MEMO</div>
+      </div>
+      <p class="datanote" style="margin:14px 2px 0">Advisory, visa, airport and FX data are real
+      (US State Dept · Wikipedia CC BY-SA · OurAirports · open.er-api.com). Fares and
+      non-contract hotel rates are modeled, and labeled as such.</p>
+    </div>
+    <div id="result" style="display:none"></div>
+  </div>
+
+  <div class="right">
+    <div class="tracehead">
+      <span class="t">Re-planning trace</span>
+      <span class="s">retrieval is re-triggered every time a conflict changes the plan</span>
+      <span class="st" id="tracestatus">idle</span>
+    </div>
+    <div class="tracehint" id="tracehint">Hit <strong style="color:var(--ink)">&nbsp;Plan trip&nbsp;</strong> to watch the loop, iteration by iteration.</div>
+    <div id="trace" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="enginenote">Two-tier conflict engine: anything expressible as a rule is a rule; the
+    LLM tier (Claude mode) may only add advisory notes citing retrieved clause IDs. No auto-booking —
+    output is always a memo for human sign-off.</div>
+  </div>
+</div>
+
+<footer>
+  Data: advisories — US State Dept Consular Affairs API · visa rules — Wikipedia (CC BY-SA) ·
+  airports — OurAirports (public domain) · FX — open.er-api.com / frankfurter.dev ·
+  fares &amp; non-contract hotel rates — deterministic distance/cap-based model (labeled;
+  Phase-3 swap-in: Duffel/Amadeus). Policy &amp; negotiated contracts are a synthetic company
+  corpus by design. Informational only — not booking advice.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- theme ---------- */
+const themeBtn = $('themebtn');
+function setTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  themeBtn.textContent = dark ? '☀' : '☾';
+  try { localStorage.setItem('cta-theme', dark ? 'dark' : 'light'); } catch (e) {}
+}
+themeBtn.addEventListener('click', () =>
+  setTheme(document.documentElement.getAttribute('data-theme') !== 'dark'));
+try { setTheme(localStorage.getItem('cta-theme') === 'dark'); } catch (e) {}
+
+/* ---------- mode badge ---------- */
+fetch('/api/health').then(r => r.json()).then(h => {
+  $('mode').textContent = h.mode === 'claude'
+    ? 'Claude mode · ' + h.model : 'local mode · no API key';
+}).catch(() => $('mode').textContent = 'server offline?');
+
+/* ---------- examples ---------- */
+document.querySelectorAll('.examples a').forEach(a =>
+  a.addEventListener('click', () => { $('message').value = a.dataset.msg; }));
+
+/* ---------- submit ---------- */
+let revealTimer = null;
+$('f').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  $('go').disabled = true;
+  $('status').textContent = 'planning…';
+  clearInterval(revealTimer);
+  $('trace').innerHTML = '';
+  $('tracehint').style.display = 'none';
+  $('result').style.display = 'none';
+  $('idle').style.display = '';
+  $('tracestatus').textContent = 'running…';
+  try {
+    const resp = await fetch('/api/plan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        message: $('message').value,
+        traveler_name: $('traveler').value,
+        nationality: $('nationality').value,
+        origin_airport: $('origin').value.toUpperCase(),
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(typeof data.detail === 'string' ? data.detail : resp.statusText);
+    $('status').textContent = '';
+    render(data);
+  } catch (e) {
+    $('status').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+    $('tracestatus').textContent = 'idle';
+    $('tracehint').style.display = '';
+    $('go').disabled = false;
+  }
+});
+
+/* ---------- tiny markdown renderer (memo / brief) ---------- */
+function md(text) {
+  const inline = s => esc(s)
+    .replace(/\*\*(T&amp;E-[\d.]+[^*]*)\*\*/g, '<span class="clause">$1</span>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/_([^_]+)_/g, '<em>$1</em>');
+  return text.split('\n').map(line => {
+    const l = line.trim();
+    if (!l) return '';
+    if (l === '---') return '<hr>';
+    if (l.startsWith('> ')) return '<p class="summary">' + inline(l.slice(2)) + '</p>';
+    if (l.startsWith('## ')) return '<h3>' + inline(l.slice(3)) + '</h3>';
+    if (l.startsWith('# ')) return '<h4>' + inline(l.slice(2)) + '</h4>';
+    if (l.startsWith('- ')) return '<div class="li">' + inline(l.slice(2)) + '</div>';
+    return '<p>' + inline(l) + '</p>';
+  }).join('');
+}
+
+/* ---------- render ---------- */
+function segLine(b) {
+  return esc(b.carrier) + ' — ' + b.segments.map(s =>
+    `${s.origin}→${s.destination} ${s.flight_number} · ${s.duration_hours.toFixed(1)}h · ${s.cabin}`
+  ).join(' / ');
+}
+
+function render(d) {
+  const it = d.itinerary, t = d.totals;
+  const localLine = (t.local_amount && t.local_currency !== 'USD')
+    ? `≈ ${t.local_currency} ${t.local_amount.toLocaleString()} · ${t.fx_live ? 'live' : 'cached'} FX` : '';
+  const pills = d.open_conflicts.map(c =>
+    `<span class="pill ${c.severity === 'advisory' ? 'advisory' : 'approval'}">${esc(c.code)} · ${esc(c.clause_id)}</span>`).join('');
+  const verdictMeta = d.state === 'APPROVED'
+    ? `Compliant after ${d.iterations} iteration(s) — every choice below cites the policy clause behind it. Awaiting human sign-off; nothing is auto-booked.`
+    : `Compliant itinerary found in ${d.iterations} iteration(s), but open items below require human approval — they can’t be re-planned away.`;
+
+  $('result').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="rise">
+        <span class="badge ${esc(d.state)}">${d.state === 'APPROVED' ? '✓ APPROVED' : '⚠ NEEDS HUMAN REVIEW'}</span>
+        <div class="verdict-meta">${verdictMeta}<br>
+        <span style="color:var(--faint)">intent parsed by ${esc(d.intent_source)} — ${esc(it.hotel.city)}, ${esc(d.intent.destination_country)}</span></div>
+      </div>
+      <div class="card ledger rise" style="animation-delay:.08s">
+        <div class="row"><span class="k">OUTBOUND</span><span class="v">${segLine(it.outbound)}</span><span class="amt">$${it.outbound.fare_usd.toLocaleString()}</span></div>
+        <div class="row"><span class="k">RETURN</span><span class="v">${segLine(it.inbound)}</span><span class="amt">$${it.inbound.fare_usd.toLocaleString()}</span></div>
+        <div class="row"><span class="k">HOTEL</span><span class="v">${esc(it.hotel.property)} · $${it.hotel.nightly_rate_usd}/night × ${it.hotel.nights} night(s)${it.hotel.negotiated ? ' · negotiated contract' : ''}${it.hotel.modeled ? ' · modeled rate' : ''}</span><span class="amt">$${(it.hotel.nightly_rate_usd * it.hotel.nights).toLocaleString()}</span></div>
+        <div class="row"><span class="k">PER DIEM</span><span class="v">${esc(it.per_diem_region)} — $${it.per_diem_daily_usd}/day</span></div>
+        <div class="total"><span class="k">TOTAL</span><span class="sum">$${t.usd.toLocaleString()}</span><span class="fx">${localLine}</span></div>
+      </div>
+      <div class="minis rise" style="animation-delay:.16s">
+        <div class="mini"><div class="k">ADVISORY</div><div class="v">Level ${esc(d.advisory.level)} — ${esc(d.advisory.level_name)}</div></div>
+        <div class="mini"><div class="k">ENTRY</div><div class="v">${esc(d.visa.requirement)}${d.visa.processing_days ? ' · ~' + d.visa.processing_days + ' days processing' : ''}</div></div>
+      </div>
+      ${pills ? `<div class="pills rise" style="animation-delay:.2s"><span class="lbl">OPEN ITEMS</span>${pills}</div>` : ''}
+      <div class="card doccard rise" style="animation-delay:.24s">
+        <div class="dochead"><span class="t">Approval memo</span><span class="s">assembled, not generated — citations are mechanical</span></div>
+        <div class="doc">${md(d.approval_memo)}</div>
+      </div>
+      <div class="card doccard rise" style="animation-delay:.32s">
+        <div class="dochead"><span class="t">Duty-of-care brief</span></div>
+        <div class="doc">${md(d.duty_of_care)}</div>
+      </div>
+    </div>`;
+
+  renderTrace(d);
+}
+
+/* ---------- animated trace reveal ---------- */
+function renderTrace(d) {
+  const traceEl = $('trace');
+  traceEl.innerHTML = '';
+  const iters = new Map();
+  for (const e of d.trace) {
+    if (!iters.has(e.iteration)) iters.set(e.iteration, []);
+    iters.get(e.iteration).push(e);
+  }
+  const rows = [];
+  for (const [n, events] of iters) {
+    const det = document.createElement('details');
+    det.className = 'iter rise'; det.open = true; det.style.display = 'none';
+    const nConf = events.filter(e => e.kind === 'conflict').length;
+    const badge = nConf > 0
+      ? `<span class="ibadge bad">${nConf} conflict${nConf > 1 ? 's' : ''}</span>`
+      : `<span class="ibadge good">clean</span>`;
+    det.innerHTML = `<summary><span class="chev">▶</span><span class="in">iteration ${n}</span>${badge}</summary><div class="steps"></div>`;
+    det.querySelector('.ibadge').style.visibility = 'hidden';
+    const steps = det.querySelector('.steps');
+    traceEl.appendChild(det);
+    for (const e of events) {
+      const detail = Object.entries(e.detail)
+        .map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`).join(' · ');
+      const row = document.createElement('div');
+      row.className = 'step rise'; row.style.display = 'none';
+      row.innerHTML = `<span class="tag ${esc(e.kind)}">${esc(e.kind)}</span>` +
+        `<span class="n">${esc(e.name)}</span>` + (detail ? `<span class="d">${esc(detail)}</span>` : '');
+      steps.appendChild(row);
+      rows.push({ row, det });
+    }
+    rows[rows.length - 1].last = det;   // when this row shows, iteration is complete
+  }
+  let i = 0;
+  const total = rows.length;
+  clearInterval(revealTimer);
+  revealTimer = setInterval(() => {
+    if (i >= total) {
+      clearInterval(revealTimer);
+      $('tracestatus').textContent = iters.size + ' iteration(s) · complete';
+      $('idle').style.display = 'none';
+      $('result').style.display = '';
+      $('go').disabled = false;
+      return;
+    }
+    const r = rows[i];
+    r.det.style.display = '';
+    r.row.style.display = '';
+    if (r.last) r.last.querySelector('.ibadge').style.visibility = 'visible';
+    $('tracestatus').textContent = `running · step ${i + 1}/${total}`;
+    i++;
+  }, 110);
+}
+</script>
+</body>
+</html>

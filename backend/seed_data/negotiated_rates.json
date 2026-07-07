@@ -1,0 +1,34 @@
+{
+  "air": [
+    {
+      "contract_id": "AIR-LATAM-2026",
+      "carrier": "LATAM Airlines",
+      "routes": ["LAX-GRU", "GRU-LAX", "MIA-GRU", "GRU-MIA", "LAX-MIA", "MIA-LAX"],
+      "discount_pct": 12,
+      "notes": "Applies to published economy and business fares booked via the TMC."
+    },
+    {
+      "contract_id": "AIR-AA-2026",
+      "carrier": "American Airlines",
+      "routes": ["LAX-MIA", "MIA-LAX", "MIA-GRU", "GRU-MIA"],
+      "discount_pct": 9,
+      "notes": "Domestic + Latin America corridor."
+    }
+  ],
+  "hotel": [
+    {
+      "contract_id": "HTL-SAO-HILTON-2026",
+      "city": "São Paulo",
+      "property": "Hilton São Paulo Morumbi",
+      "negotiated_rate_usd": 210,
+      "notes": "Corporate rate, room only, includes wifi. Walking distance to Faria Lima business district shuttle."
+    },
+    {
+      "contract_id": "HTL-SAO-INTERCON-2026",
+      "city": "São Paulo",
+      "property": "InterContinental São Paulo",
+      "negotiated_rate_usd": 265,
+      "notes": "Corporate rate, room only. Jardins district."
+    }
+  ]
+}
